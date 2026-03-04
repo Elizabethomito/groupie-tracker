@@ -13,7 +13,7 @@ func Homehandle(w http.ResponseWriter, r *http.Request){
 		http.NotFound(w,r)
 		return
 	}
-	artists := make([]*ArtistDetail, 0,len(AppData.ArtistMap))
+	artists := make([]*ArtistDetail, 0,len(appData.ArtistMap))
 	    for _, artist := range appData.ArtistMap {
         artists = append(artists, artist)
     }
@@ -30,7 +30,7 @@ func Artisthandle(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Invalid artist ID", http.StatusBadRequest)
 		return
 	}
-	artist,exists := AppData.ArtistMap[id] //look uo artist in the map using id
+	artist,exists := appData.ArtistMap[id] //look uo artist in the map using id
 	if !exists {
 		http.NotFound(w,r)
 		return
@@ -47,10 +47,10 @@ func Searcher(w http.ResponseWriter, r *http.Request) {
     }
 	query := strings.ToLower(strings.TrimSpace(r.FormValue("Search")))
 	if query == "" {
-		json.NewEncoder(w).Encode([]*CompleteArtist{})
+		json.NewEncoder(w).Encode([]*ArtistDetail{})
 		return
     }
-	results := []*CompleteArtist{}
+	results := []*ArtistDetail{}
 	for _, artist := range appData.ArtistMap {
 		if strings.Contains(strings.ToLower(artist.Name), query) {
 			results = append(results, artist)
@@ -65,8 +65,9 @@ func Searcher(w http.ResponseWriter, r *http.Request) {
 				//if no artist,search within members
             }
         }
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(results)
 	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(results)
+	
 }
 //once frontend is done,change paths.
