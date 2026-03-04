@@ -45,5 +45,28 @@ func Searcher(w http.ResponseWriter, r *http.Request) {
         http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
         return
     }
-	query := strings.ToLower(strings.TrimSpace(r.FormValue("query")))
+	query := strings.ToLower(strings.TrimSpace(r.FormValue("Search")))
+	if query == "" {
+		json.NewEncoder(w).Encode([]*CompleteArtist{})
+		return
+    }
+	results := []*CompleteArtist{}
+	for _, artist := range appData.ArtistMap {
+		if strings.Contains(strings.ToLower(artist.Name), query) {
+			results = append(results, artist)
+			continue
+			//search artist name
+        }
+
+		 for _, member := range artist.Members {
+            if strings.Contains(strings.ToLower(member), query) {
+                results = append(results, artist)
+                break
+				//if no artist,search within members
+            }
+        }
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(results)
+	}
 }
+//once frontend is done,change paths.
