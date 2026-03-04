@@ -1,30 +1,19 @@
 package main
 
 import (
-	"encoding/json"
-    "fmt"
-    "net/http"
     "log"
 )
 
-func main (){
-	artists,err := fetchArtists()
-	if err != nil {
-		log.Fatal("Failed to fetch artist : ", err)
-	}
-	if len(artists) > 0 {
-		fmt.Printf("Artist: %s\n", artists[0].Name)
-		fmt.Printf("Artist: %v\n", artists[0].Members)
-	}
+func main() {
+    data, err := loadAllData()
+    if err != nil {
+        log.Fatal("Failed to load data:", err)
+    }
+    log.Printf("Loaded %d artists\n", len(data.Artists))
 
-}
-func  fetchArtists() ([]Artist,error){
-	fArt,err := http.Get("https://groupietrackers.herokuapp.com/api/artists")
-	if err != nil {
-		return nil,err
-	}
-	defer fArt.Body.Close()
-	var artists []Artist
-	err = json.NewDecoder(fArt.Body).Decode(&artists)
-    return artists, err
+    Routes(data)
+
+    port := ":8080"
+    log.Printf("Server starting on http://localhost%s", port)
+    log.Fatal(startServer(port))
 }
