@@ -82,6 +82,12 @@ func loadAllData() (*AppData,error) { //pointer to data structure,efficient that
     }
     data.Dates = dates
 
+	relations, err := fetchRelations()
+if err != nil {
+    return nil, err
+}
+data.Relations = relations
+
 	data.linkData() //fills the artist map
 
 	return data, nil

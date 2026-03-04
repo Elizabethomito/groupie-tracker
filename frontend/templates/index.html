@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Groupie Tracker</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<h1>Artists</h1>
+
+<form action="/search" method="POST">
+    <input type="text" name="Search" placeholder="Search artist or member">
+    <button type="submit">Search</button>
+</form>
+
+<div class="cards">
+    {{range .}}
+    <div class="card">
+        <img src="{{.Image}}" alt="{{.Name}}">
+        <h2>{{.Name}}</h2>
+        <p>Founded: {{.CreationDate}}</p>
+        <a href="/artist?id={{.ID}}">View Details</a>
+    </div>
+    {{end}}
+</div>
+
+</body>
+</html>

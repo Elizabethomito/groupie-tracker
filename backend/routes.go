@@ -7,10 +7,11 @@ import (
 var appData *AppData
 
 func Routes(data *AppData) {
-	appdata = data
+	appData = data
 	http.HandleFunc("/", Homehandle)
 	http.HandleFunc("/artist", Artisthandle)
 	http.HandleFunc("/search", Searcher)
+	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 }
 
 func StartServer(port string) error {
