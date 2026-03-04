@@ -1,0 +1,49 @@
+package main
+
+import (
+	"encoding/json"
+    //"html/template"
+    "net/http"
+    "strconv"
+    "strings"
+)
+//homepage
+func Homehandle(w http.ResponseWriter, r *http.Request){
+	if r.URL.Path != "/"{ //exactly homepage,if anything else,404
+		http.NotFound(w,r)
+		return
+	}
+	artists := make([]*ArtistDetail, 0,len(AppData.ArtistMap))
+	    for _, artist := range appData.ArtistMap {
+        artists = append(artists, artist)
+    }
+	tmpl := template.Must(template.ParseFiles("templates/index.html")) //replace with frontend path to homepage
+	tmpl.Execute(w, artists)
+
+}
+
+//artistr
+func Artisthandle(w http.ResponseWriter, r *http.Request) {
+	idSr := r.URL.Query().Get("id")
+	id,err := strconv.Atoi(idSr)
+	if err != nil {
+		http.Error(w, "Invalid artist ID", http.StatusBadRequest)
+		return
+	}
+	artist,exists := AppData.ArtistMap[id] //look uo artist in the map using id
+	if !exists {
+		http.NotFound(w,r)
+		return
+	}
+	tmpl := template.Must(template.ParseFiles("templates/artist.html"))
+	tmpl.Execute(w, artist)
+	
+}
+//for searching
+func Searcher(w http.ResponseWriter, r *http.Request) {
+	  if r.Method != http.MethodPost {
+        http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+        return
+    }
+	query := strings.ToLower(strings.TrimSpace(r.FormValue("query")))
+}
