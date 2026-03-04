@@ -42,7 +42,7 @@ func fetchLocations()([]Location,error){
 	}
 	defer fetched.Body.Close()
 	var locations []Location
-	err = json.NewDecoder(fetched.Body).Decode(&dates)
+	err = json.NewDecoder(fetched.Body).Decode(&locations)
 	return locations, err
 
 }
