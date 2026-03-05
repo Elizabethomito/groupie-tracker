@@ -1,121 +1,140 @@
 package main
 
 import (
-    "encoding/json"
-    "fmt"
-    "net/http"
+	"encoding/json"
+	"fmt"
+	"net/http"
 )
 
 const baseURL = "https://groupietrackers.herokuapp.com/api"
 
-func fetchArtists() ([]Artist, error) { //returns a slice of artist,from the artist struct and any error
-	fetched, err := http.Get(baseURL + "/artists")
-	if err != nil {
-		return nil,fmt.Errorf("failed to fetch artist: %v",err)
-	}
-	defer fetched.Body.Close() //fetches data & close once its done reading
-	var artists []Artist   
-	err = json.NewDecoder(fetched.Body).Decode(&artists)
-	if err != nil {
-		return nil, fmt.Errorf("failed to decode artist: %v", err)
-	}
-	return artists,nil
+// ---------------- FETCH FUNCTIONS ----------------
 
+func fetchArtists() ([]Artist, error) {
+	resp, err := http.Get(baseURL + "/artists")
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch artists: %v", err)
+	}
+	defer resp.Body.Close()
+
+	var artists []Artist
+	err = json.NewDecoder(resp.Body).Decode(&artists)
+	if err != nil {
+		return nil, fmt.Errorf("failed to decode artists: %v", err)
+	}
+
+	return artists, nil
 }
 
-func fetchDates()([]Date,error){
-	fetched,err := http.Get(baseURL + "/dates")
+func fetchLocations() ([]Location, error) {
+	resp, err := http.Get(baseURL + "/locations")
 	if err != nil {
-		return nil,err
+		return nil, err
 	}
-	defer fetched.Body.Close()
-	var dates []Date
-	err = json.NewDecoder(fetched.Body).Decode(&dates)
-	return dates, err
+	defer resp.Body.Close()
 
+	var response LocationsResponse
+	err = json.NewDecoder(resp.Body).Decode(&response)
+	if err != nil {
+		return nil, err
+	}
+
+	return response.Index, nil
 }
 
-func fetchLocations()([]Location,error){
-	fetched,err := http.Get(baseURL + "/locations")
+func fetchDates() ([]Date, error) {
+	resp, err := http.Get(baseURL + "/dates")
 	if err != nil {
-		return nil,err
+		return nil, err
 	}
-	defer fetched.Body.Close()
-	var locations []Location
-	err = json.NewDecoder(fetched.Body).Decode(&locations)
-	return locations, err
+	defer resp.Body.Close()
 
+	var response DatesResponse
+	err = json.NewDecoder(resp.Body).Decode(&response)
+	if err != nil {
+		return nil, err
+	}
+
+	return response.Index, nil
 }
 
 func fetchRelations() ([]Relation, error) {
-    fetched, err := http.Get(baseURL + "/relation")
-    if err != nil {
-        return nil, err
-    }
-    defer fetched.Body.Close()
-    
-    var relations []Relation
-    err = json.NewDecoder(fetched.Body).Decode(&relations)
-    return relations, err
+	resp, err := http.Get(baseURL + "/relation")
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	var response RelationsResponse
+	err = json.NewDecoder(resp.Body).Decode(&response)
+	if err != nil {
+		return nil, err
+	}
+
+	return response.Index, nil
 }
 
-func loadAllData() (*AppData,error) { //pointer to data structure,efficient that copying actual data
+// ---------------- LOAD ALL DATA ----------------
+
+func loadAllData() (*AppData, error) {
 	data := &AppData{
 		ArtistMap: make(map[int]*ArtistDetail),
 	}
 
-	artists, err := fetchArtists() // gets artist from API
-    if err != nil { 
-        return nil, err
-    }
-    data.Artists = artists //store in the Appdats struct
+	var err error
 
-	locations, err := fetchLocations()
-    if err != nil {
-        return nil, err
-    }
-    data.Locations = locations
+	data.Artists, err = fetchArtists()
+	if err != nil {
+		return nil, err
+	}
 
-	dates, err := fetchDates()
-    if err != nil {
-        return nil, err
-    }
-    data.Dates = dates
+	data.Locations, err = fetchLocations()
+	if err != nil {
+		return nil, err
+	}
 
-	relations, err := fetchRelations()
-if err != nil {
-    return nil, err
-}
-data.Relations = relations
+	data.Dates, err = fetchDates()
+	if err != nil {
+		return nil, err
+	}
 
-	data.linkData() //fills the artist map
+	data.Relations, err = fetchRelations()
+	if err != nil {
+		return nil, err
+	}
+
+	data.linkData()
 
 	return data, nil
 }
 
-func (d *AppData) linkData() { //method attached to *AppData
+// ---------------- LINK EVERYTHING ----------------
+
+func (d *AppData) linkData() {
+
 	locationMap := make(map[int][]string)
 	for _, loc := range d.Locations {
-        locationMap[loc.ID] = loc.Locations
-    }
+		locationMap[loc.ID] = loc.Locations
+	}
 
 	dateMap := make(map[int][]string)
-    for _, date := range d.Dates {
-        dateMap[date.ID] = date.Dates
-    }
+	for _, date := range d.Dates {
+		dateMap[date.ID] = date.Dates
+	}
 
 	relationMap := make(map[int]map[string][]string)
-    for _, rel := range d.Relations {
-        relationMap[rel.ID] = rel.DatesLocations
-    }
+	for _, rel := range d.Relations {
+		relationMap[rel.ID] = rel.DatesLocations
+	}
 
 	for _, artist := range d.Artists {
 		complete := &ArtistDetail{
-            Artist:       artist,
-            Locations:    locationMap[artist.ID],
-            ConcertDates: dateMap[artist.ID],
-            Relations:    relationMap[artist.ID],
-        }
+			Artist:       artist,
+			Locations:    locationMap[artist.ID],
+			ConcertDates: dateMap[artist.ID],
+			Relations:    relationMap[artist.ID],
+		}
+
 		d.ArtistMap[artist.ID] = complete
 	}
 }

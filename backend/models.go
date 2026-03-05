@@ -46,3 +46,14 @@ type AppData struct {
     ArtistMap   map[int]*ArtistDetail
 }
 
+type LocationsResponse struct {
+    Index []Location `json:"index"`
+}
+
+type DatesResponse struct {
+    Index []Date `json:"index"`
+}
+
+type RelationsResponse struct {
+    Index []Relation `json:"index"`
+}

@@ -6,6 +6,10 @@
 </head>
 <body>
 
+<nav class="navbar">
+    <h2>🎵 Groupie Tracker</h2>
+</nav>
+
 <h1>Artists</h1>
 
 <form action="/search" method="POST">
@@ -13,6 +17,7 @@
     <button type="submit">Search</button>
 </form>
 
+{{if .}}
 <div class="cards">
     {{range .}}
     <div class="card">
@@ -23,6 +28,12 @@
     </div>
     {{end}}
 </div>
+{{else}}
+<p style="text-align:center;">No Artist found.</p>
+{{end}}
+<footer>
+    <p>Groupie Tracker • Project</p>
+</footer>  
 
 </body>
 </html>
