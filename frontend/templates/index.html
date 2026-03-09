@@ -12,9 +12,45 @@
 
 <h1>Artists</h1>
 
+<!-- SEARCH -->
 <form action="/search" method="POST">
     <input type="text" name="Search" placeholder="Search artist or member">
     <button type="submit">Search</button>
+</form>
+
+<!-- FILTERS -->
+<form action="/search" method="POST">
+
+<h2 style="text-align:center;">Filters</h2>
+
+<div class="filters">
+
+<label>Creation Date</label>
+<input type="number" name="creationFrom" placeholder="From">
+<input type="number" name="creationTo" placeholder="To">
+
+<label>First Album</label>
+<input type="number" name="albumFrom" placeholder="From">
+<input type="number" name="albumTo" placeholder="To">
+
+<label>Members</label>
+<select name="members">
+<option value="">All</option>
+<option value="1">1 Member</option>
+<option value="2">2 Members</option>
+<option value="3">3 Members</option>
+<option value="4">4 Members</option>
+<option value="5">5 Members</option>
+<option value="6">6 Members</option>
+</select>
+
+<label>Concert Location</label>
+<input type="text" name="location" placeholder="Texas, USA">
+
+<button type="submit">Apply Filters</button>
+
+</div>
+
 </form>
 
 {{if .}}
@@ -24,6 +60,7 @@
         <img src="{{.Image}}" alt="{{.Name}}">
         <h2>{{.Name}}</h2>
         <p>Founded: {{.CreationDate}}</p>
+        <p>Members: {{len .Members}}</p>
         <a href="/artist?id={{.ID}}">View Details</a>
     </div>
     {{end}}
@@ -31,6 +68,7 @@
 {{else}}
 <p style="text-align:center;">No Artist found.</p>
 {{end}}
+
 <footer>
     <p>Groupie Tracker • Project</p>
 </footer>  

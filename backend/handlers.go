@@ -40,79 +40,91 @@ func Artisthandle(w http.ResponseWriter, r *http.Request) {
 	tmpl.Execute(w, artist)
 
 }
-
-// // for searching
-// func Searcher(w http.ResponseWriter, r *http.Request) {
-// 	if r.Method != http.MethodPost {
-// 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-// 		return
-// 	}
-// 	query := strings.ToLower(strings.TrimSpace(r.FormValue("Search")))
-// 	if query == "" {
-// 		json.NewEncoder(w).Encode([]*ArtistDetail{})
-// 		return
-// 	}
-// 	results := []*ArtistDetail{}
-// 	for _, artist := range appData.ArtistMap {
-// 		if strings.Contains(strings.ToLower(artist.Name), query) {
-// 			results = append(results, artist)
-// 			continue
-// 			//search artist name
-// 		}
-
-// 		for _, member := range artist.Members {
-// 			if strings.Contains(strings.ToLower(member), query) {
-// 				results = append(results, artist)
-// 				break
-// 				//if no artist,search within members
-// 			}
-// 		}
-// 	}
-// 	w.Header().Set("Content-Type", "application/json")
-// 	json.NewEncoder(w).Encode(results)
-
-// }
-
-
-
-
-
-
-
 func Searcher(w http.ResponseWriter, r *http.Request) {
-    if r.Method != http.MethodPost {
-        http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-        return
-    }
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
 
-    query := strings.ToLower(strings.TrimSpace(r.FormValue("Search")))
-    
-    // If empty, just show all artists
-    var results []*ArtistDetail
-    if query == "" {
-        results = make([]*ArtistDetail, 0, len(appData.ArtistMap))
-        for _, artist := range appData.ArtistMap {
-            results = append(results, artist)
-        }
-    } else {
-        results = []*ArtistDetail{}
-        for _, artist := range appData.ArtistMap {
-            if strings.Contains(strings.ToLower(artist.Name), query) {
-                results = append(results, artist)
-                continue
-            }
-            for _, member := range artist.Members {
-                if strings.Contains(strings.ToLower(member), query) {
-                    results = append(results, artist)
-                    break
-                }
-            }
-        }
-    }
+	query := strings.ToLower(strings.TrimSpace(r.FormValue("Search")))
+	location := strings.ToLower(strings.TrimSpace(r.FormValue("location")))
 
-    // Render the same index.html template but with search results
-    tmpl := template.Must(template.ParseFiles("frontend/templates/index.html"))
-    tmpl.Execute(w, results)
+	creationFrom, _ := strconv.Atoi(r.FormValue("creationFrom"))
+	creationTo, _ := strconv.Atoi(r.FormValue("creationTo"))
+
+	albumFrom, _ := strconv.Atoi(r.FormValue("albumFrom"))
+	albumTo, _ := strconv.Atoi(r.FormValue("albumTo"))
+
+	members, _ := strconv.Atoi(r.FormValue("members"))
+
+	results := []*ArtistDetail{}
+
+	for _, artist := range appData.ArtistMap {
+
+		// 🔎 SEARCH FILTER
+		if query != "" {
+			match := strings.Contains(strings.ToLower(artist.Name), query)
+
+			if !match {
+				for _, member := range artist.Members {
+					if strings.Contains(strings.ToLower(member), query) {
+						match = true
+						break
+					}
+				}
+			}
+
+			if !match {
+				continue
+			}
+		}
+
+		//CREATION DATE FILTER
+		if creationFrom != 0 && artist.CreationDate < creationFrom {
+			continue
+		}
+		if creationTo != 0 && artist.CreationDate > creationTo {
+			continue
+		}
+
+		//FIRST ALBUM FILTER
+		if albumFrom != 0 || albumTo != 0 {
+
+			parts := strings.Split(artist.FirstAlbum, "-")
+			albumYear, _ := strconv.Atoi(parts[len(parts)-1])
+
+			if albumFrom != 0 && albumYear < albumFrom {
+				continue
+			}
+
+			if albumTo != 0 && albumYear > albumTo {
+				continue
+			}
+		}
+
+		// MEMBERS FILTER
+		if members != 0 && len(artist.Members) > members {
+			continue
+		}
+
+		// LOCATION FILTER
+		if location != "" {
+			found := false
+			for _, loc := range artist.Locations {
+				if strings.Contains(strings.ToLower(loc), location) {
+					found = true
+					break
+				}
+			}
+
+			if !found {
+				continue
+			}
+		}
+
+		results = append(results, artist)
+	}
+
+	tmpl := template.Must(template.ParseFiles("frontend/templates/index.html"))
+	tmpl.Execute(w, results)
 }
-
-//once frontend is done,change paths.
