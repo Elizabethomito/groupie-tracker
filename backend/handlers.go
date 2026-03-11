@@ -35,7 +35,11 @@ func Artisthandle(w http.ResponseWriter, r *http.Request) {
 	if !exists {
 		http.NotFound(w, r)
 		return
-	}
+	}/ MEMBERS FILTER
+		if members != 0 {
+			if len(artist.Members) != members {
+			continue
+			}
 	tmpl := template.Must(template.ParseFiles("frontend/templates/artist.html"))
 	tmpl.Execute(w, artist)
 
@@ -61,7 +65,7 @@ func Searcher(w http.ResponseWriter, r *http.Request) {
 
 	for _, artist := range appData.ArtistMap {
 
-		// 🔎 SEARCH FILTER
+		//  SEARCH FILTER
 		if query != "" {
 			match := strings.Contains(strings.ToLower(artist.Name), query)
 
@@ -103,24 +107,68 @@ func Searcher(w http.ResponseWriter, r *http.Request) {
 		}
 
 		// MEMBERS FILTER
-		if members != 0 && len(artist.Members) > members {
+		if members != 0 {
+			if len(artist.Members) != members {
 			continue
+			}
 		}
 
 		// LOCATION FILTER
-		if location != "" {
-			found := false
-			for _, loc := range artist.Locations {
-				if strings.Contains(strings.ToLower(loc), location) {
-					found = true
-					break
-				}
-			}
+		// if location != "" {
+		// 	found := false
+		// 	for _, loc := range artist.Locations {
+		// 		if strings.Contains(strings.ToLower(loc), location) {
+		// 			found = true
+		// 			break
+		// 		}
+		// 	}
 
-			if !found {
-				continue
-			}
-		}
+		// 	if !found {
+		// 		continue
+		// 	}
+		// }
+		// LOCATION FILTER - SIMPLER VERSION
+if location != "" {
+    found := false
+    
+    // Clean the search term
+    searchClean := strings.ToLower(location)
+    searchClean = strings.ReplaceAll(searchClean, ",", " ")
+    searchClean = strings.ReplaceAll(searchClean, "-", " ")
+    searchClean = strings.ReplaceAll(searchClean, "_", " ")
+    
+    for _, loc := range artist.Locations {
+        // Clean the location
+        locClean := strings.ToLower(loc)
+        locClean = strings.ReplaceAll(locClean, "-", " ")
+        locClean = strings.ReplaceAll(locClean, "_", " ")
+        locClean = strings.ReplaceAll(locClean, ",", " ")
+        
+        // Check if cleaned location contains cleaned search
+        if strings.Contains(locClean, searchClean) {
+            found = true
+            break
+        }
+        
+        // Also try matching word by word
+        searchWords := strings.Fields(searchClean)
+        allWordsMatch := true
+        for _, word := range searchWords {
+            if !strings.Contains(locClean, word) {
+                allWordsMatch = false
+                break
+            }
+        }
+        if allWordsMatch {
+            found = true
+            break
+        }
+    }
+    
+    if !found {
+        continue
+    }
+}
 
 		results = append(results, artist)
 	}
