@@ -35,11 +35,7 @@ func Artisthandle(w http.ResponseWriter, r *http.Request) {
 	if !exists {
 		http.NotFound(w, r)
 		return
-	}/ MEMBERS FILTER
-		if members != 0 {
-			if len(artist.Members) != members {
-			continue
-			}
+	}
 	tmpl := template.Must(template.ParseFiles("frontend/templates/artist.html"))
 	tmpl.Execute(w, artist)
 
@@ -65,7 +61,7 @@ func Searcher(w http.ResponseWriter, r *http.Request) {
 
 	for _, artist := range appData.ArtistMap {
 
-		//  SEARCH FILTER
+		// 🔎 SEARCH FILTER
 		if query != "" {
 			match := strings.Contains(strings.ToLower(artist.Name), query)
 
@@ -110,26 +106,12 @@ func Searcher(w http.ResponseWriter, r *http.Request) {
 		if members != 0 {
 			if len(artist.Members) != members {
 			continue
-			}
 		}
+	}
 
 		// LOCATION FILTER
-		// if location != "" {
-		// 	found := false
-		// 	for _, loc := range artist.Locations {
-		// 		if strings.Contains(strings.ToLower(loc), location) {
-		// 			found = true
-		// 			break
-		// 		}
-		// 	}
-
-		// 	if !found {
-		// 		continue
-		// 	}
-		// }
-		// LOCATION FILTER - SIMPLER VERSION
-if location != "" {
-    found := false
+        if location != "" {
+			found := false
     
     // Clean the search term
     searchClean := strings.ToLower(location)
