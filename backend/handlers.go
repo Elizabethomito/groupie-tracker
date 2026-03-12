@@ -11,7 +11,7 @@ import (
 // homepage
 func Homehandle(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" { //exactly homepage,if anything else,404
-		http.NotFound(w, r)
+		RenderError(w, 404, "Page not found")
 		return
 	}
 	artists := make([]*ArtistDetail, 0, len(appData.ArtistMap))
@@ -28,21 +28,22 @@ func Artisthandle(w http.ResponseWriter, r *http.Request) {
 	idSr := r.URL.Query().Get("id")
 	id, err := strconv.Atoi(idSr)
 	if err != nil {
-		http.Error(w, "Invalid artist ID", http.StatusBadRequest)
+		RenderError(w, 400, "Invalid artis ID")
 		return
 	}
 	artist, exists := appData.ArtistMap[id] //look uo artist in the map using id
 	if !exists {
-		http.NotFound(w, r)
+		RenderError(w, 404, "Artist not found")
 		return
 	}
 	tmpl := template.Must(template.ParseFiles("frontend/templates/artist.html"))
 	tmpl.Execute(w, artist)
 
 }
+
 func Searcher(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		RenderError(w, 405, "Method not allowed")
 		return
 	}
 
@@ -157,4 +158,21 @@ func Searcher(w http.ResponseWriter, r *http.Request) {
 
 	tmpl := template.Must(template.ParseFiles("frontend/templates/index.html"))
 	tmpl.Execute(w, results)
+}
+
+type ErrorPage struct {
+	Code	int
+	Message string
+}
+
+func RenderError(w http.ResponseWriter, code int, message string) {
+	w.WriteHeader(code)
+
+	data := ErrorPage{
+		Code:	code,
+		Message: message,
+	}
+
+	tmpl := template.Must(template.ParseFiles("frontend/templates/error.html"))
+	tmpl.Execute(w, data)
 }
