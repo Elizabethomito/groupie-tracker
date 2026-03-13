@@ -4,39 +4,49 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
-// TestHomehandle checks if the homepage loads correctly
-func TestHomehandle(t *testing.T) {
-os.Setenv("TEMPLATES_DIR", "../frontend/templates/")
-	// Move test execution to project root so templates can be found
-	err := os.Chdir("..")
-	if err != nil {
-		t.Fatalf("failed to change directory: %v", err)
-	}
-
-appData = &AppData{
-    Artists: []Artist{
-        {
-            ID:   1,
-            Name: "Test Artist",
-        },
-    },
-    Locations: []Location{},
-    Dates:     []Date{},
-    Relations: []Relation{},
-    ArtistMap: make(map[int]*ArtistDetail),
+// setupTestTemplates sets TEMPLATES_DIR for testing
+func setupTestTemplates() {
+	cwd, _ := os.Getwd()
+	templatesDir := filepath.Join(cwd, "../frontend/templates")
+	os.Setenv("TEMPLATES_DIR", templatesDir)
 }
 
-	req, err := http.NewRequest("GET", "/", nil)
-	if err != nil {
-		t.Fatal(err)
+// setupTestAppData initializes a minimal appData for testing
+func setupTestAppData() {
+	appData = &AppData{
+		Artists: []Artist{
+			{ID: 1, Name: "Test Artist"},
+		},
+		Locations: []Location{},
+		Dates:     []Date{},
+		Relations: []Relation{},
+		ArtistMap: map[int]*ArtistDetail{
+			1: &ArtistDetail{
+				Artist: Artist{
+					ID:   1,
+					Name: "Test Artist",
+				},
+				Locations:    []string{},
+				ConcertDates: []string{},
+				Relations:    map[string][]string{},
+			},
+		},
 	}
+}
 
+// Test the Home page handler
+func TestHomehandle(t *testing.T) {
+	setupTestTemplates()
+	setupTestAppData()
+
+	req, _ := http.NewRequest("GET", "/", nil)
 	rr := httptest.NewRecorder()
-	handler := http.HandlerFunc(Homehandle)
 
+	handler := http.HandlerFunc(Homehandle)
 	handler.ServeHTTP(rr, req)
 
 	if rr.Code != http.StatusOK {
@@ -44,30 +54,15 @@ appData = &AppData{
 	}
 }
 
-// TestHomehandle404 checks if non-existing routes return 404
+// Test the 404 handler when page does not exist
 func TestHomehandle404(t *testing.T) {
+	setupTestTemplates()
+	setupTestAppData()
 
-	err := os.Chdir("..")
-	if err != nil {
-		t.Fatalf("failed to change directory: %v", err)
-	}
-
- appData = &AppData{
-        Artists:   []Artist{},
-        Locations: []Location{},
-        Dates:     []Date{},
-        Relations: []Relation{},
-        ArtistMap: make(map[int]*ArtistDetail),
-}
-
-	req, err := http.NewRequest("GET", "/unknown", nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-
+	req, _ := http.NewRequest("GET", "/nonexistent", nil)
 	rr := httptest.NewRecorder()
-	handler := http.HandlerFunc(Homehandle)
 
+	handler := http.HandlerFunc(Homehandle)
 	handler.ServeHTTP(rr, req)
 
 	if rr.Code != http.StatusNotFound {
