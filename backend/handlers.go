@@ -4,12 +4,22 @@ import (
 	// "encoding/json"
 	"html/template"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
 
+
+// At the start of your test:
+
+
 // homepage
 func Homehandle(w http.ResponseWriter, r *http.Request) {
+	templatesDir := os.Getenv("TEMPLATES_DIR")
+	if templatesDir == "" {
+		templatesDir = "../frontend/templates/" // fallback
+	}
 	if r.URL.Path != "/" { //exactly homepage,if anything else,404
 		RenderError(w, 404, "Page not found")
 		return
@@ -22,6 +32,29 @@ func Homehandle(w http.ResponseWriter, r *http.Request) {
 	tmpl.Execute(w, artists)
 
 }
+// func Homehandle(w http.ResponseWriter, r *http.Request) {
+// 	// Use the environment variable for templates folder
+// 	templatesDir := os.Getenv("TEMPLATES_DIR")
+// 	if templatesDir == "" {
+// 		templatesDir = "../frontend/templates/" // fallback
+// 	}
+
+// 	if r.URL.Path != "/" { // exactly homepage, if anything else, 404
+// 		RenderError(w, 404, "Page not found")
+// 		return
+// 	}
+
+	// Build slice of artists
+// 	artists := make([]*ArtistDetail, 0, len(appData.ArtistMap))
+// 	for _, artist := range appData.ArtistMap {
+// 		artists = append(artists, artist)
+// 	}
+
+// 	// Use template path from environment variable
+// 	tmplPath := filepath.Join(templatesDir, "index.html")
+// 	tmpl := template.Must(template.ParseFiles(tmplPath))
+// 	tmpl.Execute(w, artists)
+// }
 
 // artistr
 func Artisthandle(w http.ResponseWriter, r *http.Request) {
@@ -172,7 +205,13 @@ func RenderError(w http.ResponseWriter, code int, message string) {
 		Code:	code,
 		Message: message,
 	}
+templatesDir := os.Getenv("TEMPLATES_DIR")
+	if templatesDir == "" {
+		templatesDir = "..frontend/templates/" // fallback
+	}
 
-	tmpl := template.Must(template.ParseFiles("frontend/templates/error.html"))
+	tmplPath := filepath.Join(templatesDir, "error.html")
+	tmpl := template.Must(template.ParseFiles(tmplPath))
+
 	tmpl.Execute(w, data)
 }

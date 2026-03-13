@@ -6,7 +6,7 @@ import (
 	"net/http"
 )
 
-const baseURL = "https://groupietrackers.herokuapp.com/api"
+var baseURL = "https://groupietrackers.herokuapp.com/api"
 
 // ---------------- FETCH FUNCTIONS ----------------
 
