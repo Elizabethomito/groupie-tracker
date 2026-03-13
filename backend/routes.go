@@ -13,8 +13,8 @@ func Routes(data *AppData) {
 	http.HandleFunc("/artist", Artisthandle)
 	http.HandleFunc("/search", Searcher)
 
-	// ✅ Serve static files from frontend/static
-	fs := http.FileServer(http.Dir("frontend/static"))
+	//  Serve static files from frontend/static
+	fs := http.FileServer(http.Dir("../frontend/static/"))
 	http.Handle("/static/", http.StripPrefix("/static/", fs))
 }
 
