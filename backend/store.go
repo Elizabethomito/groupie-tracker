@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"sync"
+
 )
 
 var baseURL = "https://groupietrackers.herokuapp.com/api"
@@ -74,130 +74,38 @@ func fetchRelations() ([]Relation, error) {
 }
 
 
-// func loadAllData() (*AppData, error) {
-// 	data := &AppData{
-// 		ArtistMap: make(map[int]*ArtistDetail),
-// 	}
-
-// 	var err error
-
-// 	data.Artists, err = fetchArtists()
-// 	if err != nil {
-// 		return nil, err
-// 	}
-
-// 	data.Locations, err = fetchLocations()
-// 	if err != nil {
-// 		return nil, err
-// 	}
-
-// 	data.Dates, err = fetchDates()
-// 	if err != nil {
-// 		return nil, err
-// 	}
-
-// 	data.Relations, err = fetchRelations()
-// 	if err != nil {
-// 		return nil, err
-// 	}
-
-// 	data.linkData()
-
-// 	return data, nil
-// }
-
 func loadAllData() (*AppData, error) {
 	data := &AppData{
 		ArtistMap: make(map[int]*ArtistDetail),
 	}
 
-	var wg sync.WaitGroup
-	var errMutex sync.Mutex
-	var loadErr error
-	
-	// Channel for collecting results
-	type fetchResult struct {
-		artists   []Artist
-		locations []Location
-		dates     []Date
-		relations []Relation
+	var err error
+
+	data.Artists, err = fetchArtists()
+	if err != nil {
+		return nil, err
 	}
-	
-	results := make(chan fetchResult, 1)
-	
-	// Start async fetches
-	wg.Add(4)
-	
-	// Fetch artists async
-	go func() {
-		defer wg.Done()
-		artists, err := fetchArtists()
-		if err != nil {
-			errMutex.Lock()
-			loadErr = err
-			errMutex.Unlock()
-			return
-		}
-		data.Artists = artists
-	}()
-	
-	// Fetch locations async
-	go func() {
-		defer wg.Done()
-		locations, err := fetchLocations()
-		if err != nil {
-			errMutex.Lock()
-			loadErr = err
-			errMutex.Unlock()
-			return
-		}
-		data.Locations = locations
-	}()
-	
-	// Fetch dates async
-	go func() {
-		defer wg.Done()
-		dates, err := fetchDates()
-		if err != nil {
-			errMutex.Lock()
-			loadErr = err
-			errMutex.Unlock()
-			return
-		}
-		data.Dates = dates
-	}()
-	
-	// Fetch relations async
-	go func() {
-		defer wg.Done()
-		relations, err := fetchRelations()
-		if err != nil {
-			errMutex.Lock()
-			loadErr = err
-			errMutex.Unlock()
-			return
-		}
-		data.Relations = relations
-	}()
-	
-	// Wait for all fetches in a separate goroutine
-	go func() {
-		wg.Wait()
-		close(results)
-	}()
-	
-	wg.Wait()
-	
-	// Check if any error occurred
-	if loadErr != nil {
-		return nil, loadErr
+
+	data.Locations, err = fetchLocations()
+	if err != nil {
+		return nil, err
 	}
-	
-	// Link the data (this runs after all fetches complete)
+
+	data.Dates, err = fetchDates()
+	if err != nil {
+		return nil, err
+	}
+
+	data.Relations, err = fetchRelations()
+	if err != nil {
+		return nil, err
+	}
+
 	data.linkData()
-	
+
 	return data, nil
 }
+
 
 
 func (d *AppData) linkData() {
