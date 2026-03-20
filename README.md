@@ -4,7 +4,7 @@ Groupie Tracker is a web application that allows users to explore information ab
 
 The project focuses on backend development using Go, data handling from an external API, and rendering dynamic content using HTML templates.
 
-*** Features ***
+***Features***
 
 Search artists by:
 
@@ -52,23 +52,41 @@ API: Groupie Tracker API
 
 ***Project Structure***
 groupie-tracker/
+
 │
+
 ├── backend/
+
 │   ├── main.go          # Entry point (starts the server)
+
 │   ├── handlers.go      # Handles all HTTP requests (routes logic)
+
 │   ├── models.go        # Data structures (Artist, Relations, etc.)
+
 │   └── fetch.go         # Fetches data from API
+
 │
+
 ├── frontend/
+
 │   ├── templates/
+
 │   │   ├── index.html   # Home page (list of artists)
+
 │   │   ├── artist.html  # Artist details page
+
 │   │   └── error.html   # Error pages
+
 │   │
+
 │   └── static/
+
 │       └── css/
+
 │           └── style.css
+
 │
+
 └── README.md
 
 
